@@ -1,44 +1,66 @@
 @baseUrl = http://localhost:5000
+@token = PASTE_JWT_ACCESS_TOKEN_HERE
 @taskId = REPLACE_WITH_TASK_ID
 
 ### Health
 GET {{baseUrl}}/api/health
 
-### Create
+### Register a user (change email for a new account)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{"name":"Demo User","email":"demo@example.com","password":"password123"}
+
+### Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"email":"demo@example.com","password":"password123"}
+
+### Current user
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### Create task
 POST {{baseUrl}}/api/tasks
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {"title":"Complete API assignment","description":"Build and test REST endpoints","isCompleted":false,"dueDate":"2027-01-20T10:00:00.000Z"}
 
-### Read all
+### Read all own tasks
 GET {{baseUrl}}/api/tasks
+Authorization: Bearer {{token}}
 
 ### Filter completed
 GET {{baseUrl}}/api/tasks?completed=true
+Authorization: Bearer {{token}}
 
 ### Filter incomplete
 GET {{baseUrl}}/api/tasks?completed=false
+Authorization: Bearer {{token}}
 
-### Read one
+### Read one own task
 GET {{baseUrl}}/api/tasks/{{taskId}}
+Authorization: Bearer {{token}}
 
 ### Partial update
 PATCH {{baseUrl}}/api/tasks/{{taskId}}
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {"isCompleted":true}
 
 ### Full update
 PUT {{baseUrl}}/api/tasks/{{taskId}}
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {"title":"Updated assignment","description":"Replaced task fields","isCompleted":false,"dueDate":null}
 
 ### Delete
 DELETE {{baseUrl}}/api/tasks/{{taskId}}
+Authorization: Bearer {{token}}
 
-### Missing title validation
-POST {{baseUrl}}/api/tasks
-Content-Type: application/json
-
-{"description":"This request should return 400"}
+### Protected route without token (expected 401)
+GET {{baseUrl}}/api/tasks
