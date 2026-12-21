@@ -1,14 +1,4 @@
-const express = require("express");
-const mongoose = require("mongoose");
-const taskRoutes = require("./routes/taskRoutes");
-const notFound = require("./middleware/notFound");
-const errorHandler = require("./middleware/errorHandler");
-const app = express();
-app.use(express.json({ limit:"20kb" }));
-app.get("/api/health", (req,res) => res.status(200).json({
-  success:true, server:"running", database:mongoose.connection.readyState === 1 ? "connected" : "disconnected"
-}));
-app.use("/api/tasks", taskRoutes);
-app.use(notFound);
-app.use(errorHandler);
-module.exports = app;
+const express=require("express");const mongoose=require("mongoose");const taskRoutes=require("./routes/taskRoutes");const authRoutes=require("./routes/authRoutes");const notFound=require("./middleware/notFound");const errorHandler=require("./middleware/errorHandler");
+const app=express();const allowedOrigin=process.env.FRONTEND_URL||"http://localhost:5173";app.disable("x-powered-by");
+app.use((req,res,next)=>{res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("X-Frame-Options","DENY");res.setHeader("Referrer-Policy","no-referrer");const origin=req.headers.origin;if(origin&&origin===allowedOrigin){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Vary","Origin");res.setHeader("Access-Control-Allow-Headers","Content-Type, Authorization");res.setHeader("Access-Control-Allow-Methods","GET, POST, PUT, PATCH, DELETE, OPTIONS");}if(req.method==="OPTIONS")return res.sendStatus(origin===allowedOrigin?204:403);next();});
+app.use(express.json({limit:"20kb"}));app.get("/api/health",(req,res)=>res.status(200).json({success:true,server:"running",database:mongoose.connection.readyState===1?"connected":"disconnected"}));app.use("/api/auth",authRoutes);app.use("/api/tasks",taskRoutes);app.use(notFound);app.use(errorHandler);module.exports=app;
